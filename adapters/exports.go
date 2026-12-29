@@ -3,11 +3,11 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/display-server/core"
-	"topsinoty.com/os/share/contracts/provide/display"
-	"topsinoty.com/os/share/contracts/provide/session"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-display-server/bindings/display"
+	"github.com/topsinoty/topsi-display-server/bindings/session"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
 )
 
 type (

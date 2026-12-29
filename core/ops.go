@@ -1,6 +1,6 @@
 package core
 
-import "topsinoty.com/lib/go/values"
+import "github.com/topsinoty/topsi-lib/go/values"
 
 const (
 	displayService = "os.display#Display"

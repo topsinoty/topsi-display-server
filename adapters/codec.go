@@ -3,9 +3,9 @@ package adapters
 import (
 	"bytes"
 
-	"topsinoty.com/lib/go/input"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/modules/display-server/core"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/input"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 type storedSession struct {

@@ -1,0 +1,15 @@
+package os:presentation@0.5.0;
+
+/// The presentation facility. The platform provides it, and policy names the roles that may use it.
+interface presentation {
+    use os:types/types@0.5.0.{error, id, surface, window};
+    /// Replace what the user sees with one complete frame, in supplied back-to-front order.
+    /// Idempotent.
+    show: func(focused: option<id>, views: views) -> result<_, error>;
+    /// A window with what it holds, or nothing before its application has drawn.
+    record view {
+        surface: option<surface>,
+        window: window,
+    }
+    type views = list<view>;
+}

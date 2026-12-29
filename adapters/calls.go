@@ -3,12 +3,12 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/display-server/core"
-	"topsinoty.com/os/share/contracts/call/files"
-	"topsinoty.com/os/share/contracts/call/presentation"
-	"topsinoty.com/os/share/contracts/call/storage"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-display-server/bindings/files"
+	"github.com/topsinoty/topsi-display-server/bindings/presentation"
+	"github.com/topsinoty/topsi-display-server/bindings/storage"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/wire"
 )
 
 const sessionKey types.ID = "session/committed"

@@ -1,0 +1,11 @@
+package topsinoty:display-server;
+
+world display-server {
+    import os:files/files@0.5.0;
+    import os:presentation/presentation@0.5.0;
+    import os:process/process@0.5.0;
+    import os:storage/storage@0.5.0;
+    import os:policy/policy@0.5.0;
+    export os:display/display@0.5.0;
+    export os:session/session@0.5.0;
+}

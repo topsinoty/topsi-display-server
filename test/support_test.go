@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/modules/display-server/core"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 var allowed = map[string][]string{

@@ -3,9 +3,9 @@ package core_test
 import (
 	"testing"
 
-	"topsinoty.com/lib/go/test"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/modules/display-server/core"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/test"
+	"github.com/topsinoty/topsi-lib/go/values"
 )
 
 func Test_s12_a_draw_changes_only_the_callers_window_and_keeps_the_revision(t *testing.T) {

@@ -3,8 +3,8 @@ package main
 import (
 	_ "embed"
 
-	"topsinoty.com/modules/display-server/adapters"
-	"topsinoty.com/modules/display-server/core"
+	"github.com/topsinoty/topsi-display-server/adapters"
+	"github.com/topsinoty/topsi-display-server/core"
 )
 
 //go:embed rules.toml

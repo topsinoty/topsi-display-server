@@ -3,13 +3,13 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/input"
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/modules/display-server/core"
-	"topsinoty.com/os/share/contracts/call/policy"
-	"topsinoty.com/os/share/contracts/call/process"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-display-server/bindings/policy"
+	"github.com/topsinoty/topsi-display-server/bindings/process"
+	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-lib/go/input"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/wire"
 )
 
 type Authority struct {
