@@ -1,4 +1,4 @@
-package displayserver
+package main
 
 import (
 	"bytes"
@@ -8,7 +8,7 @@ import (
 	"topsinoty.com/os/share/contracts/types"
 )
 
-type Record struct {
+type record struct {
 	FilesRevision string          `json:"files-revision"`
 	Focused       *string         `json:"focused"`
 	Revision      string          `json:"revision"`
@@ -16,21 +16,21 @@ type Record struct {
 	Windows       types.Windows   `json:"windows"`
 }
 
-func pin(kept Record) string {
+func pin(kept record) string {
 	kept.Revision = ""
 
 	return values.Pin(values.Encode(kept))
 }
 
-func Commit(kept Record, filesRevision string) (string, []byte, bool) {
+func seal(kept record, filesRevision string) (string, []byte, bool) {
 	kept.FilesRevision = filesRevision
 	kept.Revision = pin(kept)
 
-	return kept.Revision, values.Encode(kept), Complete(kept.Windows, kept.Terminals, kept.Focused)
+	return kept.Revision, values.Encode(kept), complete(kept.Windows, kept.Terminals, kept.Focused)
 }
 
-func Read(data []byte) (Record, bool) {
-	var kept Record
+func read(data []byte) (record, bool) {
+	var kept record
 
 	if json.Unmarshal(data, &kept) != nil {
 		return kept, false
@@ -38,5 +38,5 @@ func Read(data []byte) (Record, bool) {
 
 	unchanged := bytes.Equal(values.Encode(kept), data) && pin(kept) == kept.Revision
 
-	return kept, unchanged && Complete(kept.Windows, kept.Terminals, kept.Focused)
+	return kept, unchanged && complete(kept.Windows, kept.Terminals, kept.Focused)
 }
