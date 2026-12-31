@@ -1,6 +1,10 @@
 package core
 
-import "github.com/topsinoty/topsi-lib/go/values"
+import (
+	"maps"
+
+	"github.com/topsinoty/topsi-lib/go/values"
+)
 
 const (
 	displayService = "os.display#Display"
@@ -27,22 +31,22 @@ func (server *DisplayServer) Save(base string, arrangement Arrangement, serving 
 	return next.Revision, server.commit(next, serving)
 }
 
-func (server *DisplayServer) Restore() (session Session, found bool, err error) {
+func (server *DisplayServer) Restore() (session Session, serving Serving, found bool, err error) {
 	if _, err := server.admit(sessionService, "Restore"); err != nil {
-		return Session{}, false, err
+		return Session{}, nil, false, err
 	}
 
 	session, err = server.loadSession()
 
 	if err != nil || session.Revision == "" {
-		return Session{}, false, err
+		return Session{}, nil, false, err
 	}
 
-	return session, true, server.files.Restore(session.FilesRevision)
+	return session, server.serving, true, server.files.Restore(session.FilesRevision)
 }
 
 func (server *DisplayServer) Draw(surface Surface) error {
-	session, key, err := server.callersWindow("Draw")
+	session, key, _, err := server.callersWindow("Draw")
 
 	if err != nil {
 		return err
@@ -52,7 +56,7 @@ func (server *DisplayServer) Draw(surface Surface) error {
 }
 
 func (server *DisplayServer) Recall() (surface Surface, found bool, err error) {
-	session, key, err := server.callersWindow("Recall")
+	session, key, _, err := server.callersWindow("Recall")
 
 	if err != nil {
 		return Surface{}, false, err
@@ -63,14 +67,14 @@ func (server *DisplayServer) Recall() (surface Surface, found bool, err error) {
 	return surface, found, nil
 }
 
-func (server *DisplayServer) admit(service, operation string) (process string, err error) {
+func (server *DisplayServer) admit(service, operation string) (Caller, error) {
 	caller, err := server.authority.Caller()
 
 	if err != nil {
-		return "", err
+		return Caller{}, err
 	}
 
-	return caller.Process, caller.Authorize(service, operation)
+	return caller, caller.Authorize(service, operation)
 }
 
 func (server *DisplayServer) sessionAt(base string) (Session, error) {
@@ -87,24 +91,35 @@ func (server *DisplayServer) sessionAt(base string) (Session, error) {
 	return session, err
 }
 
-func (server *DisplayServer) callersWindow(operation string) (session Session, key string, err error) {
-	process, err := server.admit(displayService, operation)
+func (server *DisplayServer) callersWindow(operation string) (session Session, key, process string, err error) {
+	caller, err := server.admit(displayService, operation)
 
 	if err != nil {
-		return Session{}, "", err
-	}
-
-	key, served := server.serving[process]
-
-	if !served {
-		return Session{}, "", values.Missing
+		return Session{}, "", "", err
 	}
 
 	session, err = server.loadSession()
 
-	if err == nil && !session.hasWindow(key) {
-		return Session{}, "", values.Missing
+	if err != nil {
+		return Session{}, "", "", err
 	}
 
-	return session, key, err
+	key, served := server.serving[caller.Process]
+
+	if served && session.hasWindow(key) {
+		return session, key, caller.Process, nil
+	}
+
+	opened, key := session.opened(caller.Module)
+	serving := Serving{}
+	maps.Copy(serving, server.serving)
+	serving[caller.Process] = key
+
+	if err := server.commit(opened, serving); err != nil {
+		return Session{}, "", "", err
+	}
+
+	server.events[caller.Process] = []Event{{Kind: Shown}}
+
+	return opened, key, caller.Process, nil
 }

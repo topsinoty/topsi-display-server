@@ -27,6 +27,7 @@ func (authority Authority) Caller() (core.Caller, error) {
 
 	return core.Caller{
 		Process: string(origin.Process),
+		Module:  string(origin.Module),
 		Authorize: func(service, operation string) error {
 			return wire.Ended(policy.Check(types.ID(operation), origin.Roles, authority.rules, types.ID(service)))
 		},

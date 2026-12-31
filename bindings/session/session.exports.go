@@ -6,12 +6,13 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:session/session@0.5.0".
+// Exports represents the caller-defined exports from "os:session/session@0.5.1".
 var Exports struct {
 	// Restore represents the caller-defined, exported function "restore".
 	//
-	// Restore the files of the last committed revision and return its windows, or nothing
-	// on first use. Refused with INVALID when the stored revision is damaged.
+	// Restore the files of the last committed revision and return its windows, each with
+	// the process that serves it now, or nothing on first use. Refused with INVALID when
+	// the stored revision is damaged.
 	// Idempotent.
 	//
 	//	restore: func() -> result<option<snapshot>, error>
@@ -22,10 +23,11 @@ var Exports struct {
 	// Commit the windows with the matching file checkpoint, show them back to front,
 	// and return the committed revision. A commit that cannot be shown still stands,
 	// and the next one shows it. What a window holds stays with its key, and goes when
-	// the key does. A snapshot names the revision it was made from, and an empty one
-	// replaces whatever is committed. Refused with CONFLICT when that revision is no
-	// longer the last committed, and INVALID for a repeated window key or a focus without
-	// its window.
+	// the key does. The process a window names serves it from then on, and a process
+	// no window names loses its window and the events queued for it. A snapshot names
+	// the revision it was made from, and an empty one replaces whatever is committed.
+	// Refused with CONFLICT when that revision is no longer the last committed, and INVALID
+	// for a repeated window key or a focus without its window.
 	//
 	//	save: func(snapshot: snapshot) -> result<id, error>
 	Save func(snapshot Snapshot) (result cm.Result[string, ID, Error])

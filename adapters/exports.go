@@ -12,6 +12,7 @@ import (
 
 type (
 	recallResult  = cm.Result[display.OptionSurfaceShape, cm.Option[types.Surface], types.Error]
+	nextResult    = cm.Result[display.EventShape, display.Event, types.Error]
 	restoreResult = cm.Result[session.OptionSnapshotShape, cm.Option[session.Snapshot], types.Error]
 )
 
@@ -23,9 +24,9 @@ func Export(server *core.DisplayServer) {
 	})
 
 	session.Exports.Restore = wire.Serve0(func() restoreResult {
-		restored, found, err := server.Restore()
+		restored, serving, found, err := server.Restore()
 
-		return wire.Answer[restoreResult](toSnapshot(restored, found), err)
+		return wire.Answer[restoreResult](toSnapshot(restored, serving, found), err)
 	})
 
 	display.Exports.Draw = wire.Serve1(func(surface types.Surface) wire.Unit {
@@ -36,5 +37,15 @@ func Export(server *core.DisplayServer) {
 		held, found, err := server.Recall()
 
 		return wire.Answer[recallResult](toSurface(held, found), err)
+	})
+
+	display.Exports.Next = wire.Serve0(func() nextResult {
+		event, err := server.Next()
+
+		return wire.Answer[nextResult](toEvent(event), err)
+	})
+
+	display.Exports.Send = wire.Serve2(func(event display.Event, process display.ProcessID) wire.Unit {
+		return wire.Done(server.Send(string(process), fromEvent(event)))
 	})
 }

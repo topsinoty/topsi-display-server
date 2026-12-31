@@ -32,14 +32,30 @@ func fromSnapshot(snapshot session.Snapshot) (core.Arrangement, core.Serving) {
 	return arrangement, serving
 }
 
-func toSnapshot(committed core.Session, found bool) cm.Option[session.Snapshot] {
+func toSnapshot(committed core.Session, serving core.Serving, found bool) cm.Option[session.Snapshot] {
 	if !found {
 		return cm.None[session.Snapshot]()
 	}
 
+	processes := map[string]types.ProcessID{}
+
+	for process, key := range serving {
+		processes[key] = types.ProcessID(process)
+	}
+
+	windows := wire.Each(committed.Windows, func(window core.Window) types.Window {
+		served := toWindow(window)
+
+		if process, found := processes[window.Key]; found {
+			served.Process = cm.Some(process)
+		}
+
+		return served
+	})
+
 	return cm.Some(session.Snapshot{
 		Revision: committed.Revision,
-		Windows:  types.Windows(cm.ToList(wire.Each(committed.Windows, toWindow))),
+		Windows:  types.Windows(cm.ToList(windows)),
 		Focused:  toFocused(committed.Focused),
 	})
 }

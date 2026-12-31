@@ -10,8 +10,8 @@ import (
 )
 
 var allowed = map[string][]string{
-	"manager":     {"os.session#Session Save", "os.session#Session Restore"},
-	"application": {"os.display#Display Draw", "os.display#Display Recall"},
+	"manager":     {"os.session#Session Save", "os.session#Session Restore", "os.display#Display Send"},
+	"application": {"os.display#Display Draw", "os.display#Display Recall", "os.display#Display Next"},
 }
 
 type machine struct {
@@ -26,11 +26,13 @@ type machine struct {
 	lands        bool
 	unkept       error
 	unrestored   error
+	waiting      func() error
 }
 
 func (machine *machine) Caller() (core.Caller, error) {
 	return core.Caller{
 		Process: machine.process,
+		Module:  "demo",
 		Authorize: func(service, operation string) error {
 			if slices.Contains(allowed[machine.role], service+" "+operation) {
 				return nil
@@ -74,6 +76,18 @@ func (machine *machine) Show(session core.Session) {
 	machine.shown = session
 }
 
+func (machine *machine) Sleep(key string) error {
+	machine.calls = append(machine.calls, "sleep "+key)
+
+	return machine.waiting()
+}
+
+func (machine *machine) Wake(key string) error {
+	machine.calls = append(machine.calls, "wake "+key)
+
+	return nil
+}
+
 func (machine *machine) as(role, process string) {
 	machine.role = role
 	machine.process = process
@@ -90,7 +104,7 @@ func (machine *machine) called(t *testing.T, want ...string) {
 }
 
 func started(machine *machine) *core.DisplayServer {
-	return core.New(machine, machine, machine, machine)
+	return core.New(machine, machine, machine, machine, machine)
 }
 
 func opened(t *testing.T) (*core.DisplayServer, *machine, string) {

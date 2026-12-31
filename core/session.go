@@ -3,6 +3,8 @@ package core
 import (
 	"maps"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/topsinoty/topsi-lib/go/values"
 )
@@ -91,4 +93,35 @@ func (session Session) withSurface(key string, surface Surface) Session {
 	session.Held = held
 
 	return session
+}
+
+func (session Session) opened(application string) (Session, string) {
+	key := session.freshKey()
+	arrangement := Arrangement{
+		Windows: append(slices.Clone(session.Windows), Window{
+			Key:         key,
+			Application: application,
+			X:           32,
+			Y:           32,
+			Width:       640,
+			Height:      400,
+		}),
+		Focused: &key,
+	}
+
+	return session.rearranged(arrangement), key
+}
+
+func (session Session) freshKey() string {
+	var highest uint64
+
+	for _, window := range session.Windows {
+		digits, numbered := strings.CutPrefix(window.Key, "w")
+
+		if number, err := strconv.ParseUint(digits, 10, 64); numbered && err == nil {
+			highest = max(highest, number)
+		}
+	}
+
+	return "w" + strconv.FormatUint(highest+1, 10)
 }

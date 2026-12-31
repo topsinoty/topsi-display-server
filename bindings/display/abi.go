@@ -5,6 +5,7 @@ package display
 import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"go.bytecodealliance.org/cm"
+	"strconv"
 	"unsafe"
 )
 
@@ -28,8 +29,32 @@ func lift_Surface(f0 uint32, f1 *uint8, f2 uint32, f3 *uint8, f4 uint32, f5 *uin
 	return
 }
 
+// EventShape is used for storage in variant or result types.
+type EventShape struct {
+	_     cm.HostLayout
+	shape [unsafe.Sizeof(Event{})]byte
+}
+
 // OptionSurfaceShape is used for storage in variant or result types.
 type OptionSurfaceShape struct {
 	_     cm.HostLayout
 	shape [unsafe.Sizeof(cm.Option[Surface]{})]byte
+}
+
+func lift_Typed(f0 uint32, f1 *uint8, f2 uint32) (v Typed) {
+	v.Entered = (bool)(cm.U32ToBool(f0))
+	v.Text = cm.LiftString[string](f1, f2)
+	return
+}
+
+func lift_Event(f0 uint32, f1 uint32, f2 *uint8, f3 uint32) (v Event) {
+	switch f0 {
+	case 0:
+		return cm.New[Event](0, struct{}{})
+	case 1:
+		return cm.New[Event](1, lift_Typed((uint32)(f1), (*uint8)(f2), (uint32)(f3)))
+	case 2:
+		return cm.New[Event](2, struct{}{})
+	}
+	panic("lift variant: unknown case: " + strconv.Itoa(int(f0)))
 }

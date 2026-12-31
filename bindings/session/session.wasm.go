@@ -7,18 +7,18 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:session@0.5.0".
+// This file contains wasmimport and wasmexport declarations for "os:session@0.5.1".
 
-//go:wasmexport os:session/session@0.5.0#restore
-//export os:session/session@0.5.0#restore
+//go:wasmexport os:session/session@0.5.1#restore
+//export os:session/session@0.5.1#restore
 func wasmexport_Restore() (result *cm.Result[OptionSnapshotShape, cm.Option[Snapshot], Error]) {
 	result_ := Exports.Restore()
 	result = &result_
 	return
 }
 
-//go:wasmexport os:session/session@0.5.0#save
-//export os:session/session@0.5.0#save
+//go:wasmexport os:session/session@0.5.1#save
+//export os:session/session@0.5.1#save
 func wasmexport_Save(snapshot0 uint32, snapshot1 *uint8, snapshot2 uint32, snapshot3 *uint8, snapshot4 uint32, snapshot5 *types.Window, snapshot6 uint32) (result *cm.Result[string, ID, Error]) {
 	snapshot := lift_Snapshot((uint32)(snapshot0), (*uint8)(snapshot1), (uint32)(snapshot2), (*uint8)(snapshot3), (uint32)(snapshot4), (*types.Window)(snapshot5), (uint32)(snapshot6))
 	result_ := Exports.Save(snapshot)

@@ -6,7 +6,7 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:display/display@0.5.0".
+// Exports represents the caller-defined exports from "os:display/display@0.6.0".
 var Exports struct {
 	// Draw represents the caller-defined, exported function "draw".
 	//
@@ -18,6 +18,14 @@ var Exports struct {
 	//	draw: func(surface: surface) -> result<_, error>
 	Draw func(surface Surface) (result cm.Result[Error, struct{}, Error])
 
+	// Next represents the caller-defined, exported function "next".
+	//
+	// Wait for the next event of the caller's window and return it. Events come in the
+	// order they were sent, and none is lost while the window is open.
+	//
+	//	next: func() -> result<event, error>
+	Next func() (result cm.Result[EventShape, Event, Error])
+
 	// Recall represents the caller-defined, exported function "recall".
 	//
 	// Return what the caller's window last held, or nothing for a new window.
@@ -25,4 +33,13 @@ var Exports struct {
 	//
 	//	recall: func() -> result<option<surface>, error>
 	Recall func() (result cm.Result[OptionSurfaceShape, cm.Option[Surface], Error])
+
+	// Send represents the caller-defined, exported function "send".
+	//
+	// Queue an event for the window of a process, which its next call to Next returns.
+	// Only the display manager is allowed to send. Refused with MISSING for a process
+	// without a window.
+	//
+	//	send: func(event: event, process: process-id) -> result<_, error>
+	Send func(event Event, process ProcessID) (result cm.Result[Error, struct{}, Error])
 }

@@ -2,7 +2,7 @@
 
 One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the display server: it owns the screen and the saved session.
 
-It provides `os.display#Display@0.5.0`, `os.session#Session@0.5.0` and calls `os.files#Files@0.5.0`, `os.presentation#Presentation@0.5.0`, `os.process#Process@0.5.0`, `os.storage#Storage@0.5.0`, `os.policy#Policy@0.5.0`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
+It provides `os.display#Display@0.6.0`, `os.session#Session@0.5.1` and calls `os.files#Files@0.5.0`, `os.presentation#Presentation@0.5.0`, `os.process#Process@0.6.0`, `os.storage#Storage@0.5.0`, `os.policy#Policy@0.6.0`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
 
 - `contracts/` holds the Smithy file of every contract it uses. It owns `display.smithy`, `session.smithy`; the others are copies of the released versions, which never change.
 - `manifest.toml` says which of them it provides and calls, and what it needs.

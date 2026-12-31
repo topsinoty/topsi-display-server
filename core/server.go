@@ -2,6 +2,8 @@ package core
 
 import (
 	"errors"
+	"maps"
+	"slices"
 
 	"github.com/topsinoty/topsi-lib/go/values"
 )
@@ -11,8 +13,10 @@ type DisplayServer struct {
 	persistence  Persistence
 	presentation Presentation
 	authority    Authority
+	sleeper      Sleeper
 	committed    *Session
 	serving      Serving
+	events       map[string][]Event
 }
 
 type Serving map[string]string
@@ -22,12 +26,15 @@ func New(
 	persistence Persistence,
 	presentation Presentation,
 	authority Authority,
+	sleeper Sleeper,
 ) *DisplayServer {
 	return &DisplayServer{
 		files:        files,
 		persistence:  persistence,
 		presentation: presentation,
 		authority:    authority,
+		sleeper:      sleeper,
+		events:       map[string][]Event{},
 	}
 }
 
@@ -65,6 +72,7 @@ func (server *DisplayServer) commit(next Session, serving Serving) error {
 	}
 
 	server.committed = &next
+	server.release(serving)
 	server.serving = serving
 	server.presentation.Show(next)
 
@@ -79,4 +87,13 @@ func (server *DisplayServer) persist(next Session) error {
 	}
 
 	return err
+}
+
+func (server *DisplayServer) release(serving Serving) {
+	for _, process := range slices.Sorted(maps.Keys(server.serving)) {
+		if _, kept := serving[process]; !kept {
+			delete(server.events, process)
+			_ = server.sleeper.Wake(process)
+		}
+	}
 }

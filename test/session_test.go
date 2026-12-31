@@ -22,7 +22,7 @@ func Test_s11_a_save_commits_in_order_and_the_next_one_must_name_its_revision(t 
 
 	second, err := server.Save(first, arranged("a"), nil)
 	test.Expect(t, err, "ok")
-	machine.called(t, "checkpoint", "save", "show")
+	machine.called(t, "checkpoint", "save", "wake pa", "wake pb", "show")
 
 	if machine.stored.Revision != second || machine.stored.FilesRevision != "files-1" {
 		t.Fatal(machine.stored)
@@ -69,8 +69,8 @@ func Test_s11_v02_a_refused_commit_publishes_nothing(t *testing.T) {
 		recalls(t, server, "")
 		machine.as("application", "new")
 		_, _, err = server.Recall()
-		test.Expect(t, err, "MISSING")
-		machine.called(t)
+		test.Expect(t, err, want)
+		machine.called(t, calls...)
 	}
 
 	machine.unkept = values.Unknown
@@ -101,7 +101,7 @@ func Test_s11_f08_an_uncertain_commit_shows_nothing_and_the_store_says_whether_i
 			want = second
 		}
 
-		restored, _, err := server.Restore()
+		restored, _, _, err := server.Restore()
 		test.Expect(t, err, "ok")
 		machine.called(t, "load", "restore files-1")
 
@@ -109,9 +109,6 @@ func Test_s11_f08_an_uncertain_commit_shows_nothing_and_the_store_says_whether_i
 			t.Fatal(restored.Revision, want)
 		}
 
-		machine.as("application", "new")
-		_, _, err = server.Recall()
-		test.Expect(t, err, "MISSING")
 		machine.as("application", "pb")
 		recalls(t, server, "")
 	}
@@ -122,7 +119,7 @@ func Test_s11_d04_restore_reads_once_restores_the_files_and_reports_first_use(t 
 	server := started(machine)
 
 	for range 2 {
-		_, found, err := server.Restore()
+		_, _, found, err := server.Restore()
 		test.Expect(t, err, "ok")
 
 		if found {
@@ -135,14 +132,14 @@ func Test_s11_d04_restore_reads_once_restores_the_files_and_reports_first_use(t 
 	_, saved, _ := opened(t)
 	restarted := started(saved)
 	saved.unread = values.Busy
-	_, _, err := restarted.Restore()
+	_, _, _, err := restarted.Restore()
 	test.Expect(t, err, "BUSY")
 	saved.unread = nil
 	saved.unrestored = values.Missing
-	_, _, err = restarted.Restore()
+	_, _, _, err = restarted.Restore()
 	test.Expect(t, err, "MISSING")
 	saved.unrestored = nil
-	restored, found, err := restarted.Restore()
+	restored, _, found, err := restarted.Restore()
 	test.Expect(t, err, "ok")
 	saved.called(t, "load", "load", "restore files-1", "restore files-1")
 
@@ -166,7 +163,7 @@ func Test_s11_d04_v02_a_broken_stored_session_restores_no_files_and_can_be_repla
 		machine := &machine{role: "manager", stored: session}
 		server := started(machine)
 
-		_, _, err := server.Restore()
+		_, _, _, err := server.Restore()
 		test.Expect(t, err, "INVALID")
 		_, err = server.Save("r", arranged("a"), nil)
 		test.Expect(t, err, "INVALID")
@@ -174,7 +171,7 @@ func Test_s11_d04_v02_a_broken_stored_session_restores_no_files_and_can_be_repla
 
 		_, err = server.Save("", core.Arrangement{}, nil)
 		test.Expect(t, err, "ok")
-		_, _, err = server.Restore()
+		_, _, _, err = server.Restore()
 		test.Expect(t, err, "ok")
 	}
 }

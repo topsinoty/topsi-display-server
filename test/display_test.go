@@ -36,9 +36,6 @@ func Test_s11_what_a_window_holds_stays_with_its_key_and_goes_with_it(t *testing
 	test.Expect(t, err, "ok")
 	machine.as("application", "p7")
 	recalls(t, server, "held")
-	machine.as("application", "pa")
-	_, _, err = server.Recall()
-	test.Expect(t, err, "MISSING")
 
 	machine.as("manager", "p1")
 	third, err := server.Save(second, arranged("b"), nil)
@@ -56,7 +53,7 @@ func Test_s04_s12_v02_a_caller_is_identified_then_authorized_then_given_its_wind
 		t.Helper()
 		_, err := server.Save(revision, arranged("a"), nil)
 		test.Expect(t, err, want)
-		_, _, err = server.Restore()
+		_, _, _, err = server.Restore()
 		test.Expect(t, err, want)
 		test.Expect(t, server.Draw(core.Surface{}), want)
 		_, _, err = server.Recall()
@@ -71,17 +68,10 @@ func Test_s04_s12_v02_a_caller_is_identified_then_authorized_then_given_its_wind
 
 	machine.as("manager", "pa")
 	test.Expect(t, server.Draw(core.Surface{}), "DENIED")
-	machine.as("application", "pc")
-	test.Expect(t, server.Draw(core.Surface{}), "MISSING")
-	machine.called(t)
-
-	restarted := started(machine)
-	machine.as("application", "pa")
-	test.Expect(t, restarted.Draw(core.Surface{}), "MISSING")
 	machine.called(t)
 }
 
-func Test_s12_f08_after_an_uncertain_save_a_removed_window_holds_nothing(t *testing.T) {
+func Test_s12_s13_f08_after_an_uncertain_save_a_removed_windows_process_gets_a_new_window(t *testing.T) {
 	server, machine, first := opened(t)
 	machine.unsaved = values.Unknown
 	machine.lands = true
@@ -91,12 +81,12 @@ func Test_s12_f08_after_an_uncertain_save_a_removed_window_holds_nothing(t *test
 	machine.calls = nil
 
 	machine.as("application", "pa")
-	test.Expect(t, server.Draw(core.Surface{Text: "lost"}), "MISSING")
-	machine.called(t, "load")
+	test.Expect(t, server.Draw(core.Surface{Text: "new"}), "ok")
+	machine.called(t, "load", "checkpoint", "save", "show", "checkpoint", "save", "show")
 	machine.as("application", "pb")
 	test.Expect(t, server.Draw(core.Surface{Text: "kept"}), "ok")
 
-	if len(machine.stored.Held) != 1 || machine.stored.Held["b"].Text != "kept" {
+	if len(machine.stored.Held) != 2 || machine.stored.Held["b"].Text != "kept" || machine.stored.Held["w1"].Text != "new" {
 		t.Fatal(machine.stored)
 	}
 }
