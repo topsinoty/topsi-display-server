@@ -1,21 +1,54 @@
 package adapters
 
 import (
+	"go.bytecodealliance.org/cm"
+
 	"github.com/topsinoty/topsi-display-server/bindings/display"
 	"github.com/topsinoty/topsi-display-server/bindings/process"
 	"github.com/topsinoty/topsi-display-server/core"
 	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
 )
 
-type Sleeper struct{}
+type Replier struct{}
 
-func (Sleeper) Sleep(key string) error {
-	return wire.Ended(process.Sleep(types.ID(key)))
+type next struct {
+	Event variant `json:"event"`
 }
 
-func (Sleeper) Wake(key string) error {
-	return wire.Ended(process.Wake(types.ID(key)))
+type variant struct {
+	Tag string `json:"tag"`
+	Val *typed `json:"val,omitempty"`
+}
+
+type typed struct {
+	Text    string `json:"text"`
+	Entered bool   `json:"entered"`
+}
+
+var tags = map[core.EventKind]string{core.Shown: "shown", core.Input: "input", core.Closed: "closed"}
+
+func (Replier) Defer(key string) error {
+	return wire.Ended(process.Defer(types.ID(key)))
+}
+
+func (Replier) Reply(key string, event core.Event, refused error) error {
+	outcome := values.Encoded(refused)
+
+	if refused == nil {
+		outcome = values.Encode(map[string]next{"ok": {Event: encoded(event)}})
+	}
+
+	return wire.Ended(process.Reply(types.ID(key), cm.ToList(outcome)))
+}
+
+func encoded(event core.Event) variant {
+	if event.Kind != core.Input {
+		return variant{Tag: tags[event.Kind]}
+	}
+
+	return variant{Tag: tags[event.Kind], Val: &typed{Text: event.Typed.Text, Entered: event.Typed.Entered}}
 }
 
 func fromEvent(event display.Event) core.Event {

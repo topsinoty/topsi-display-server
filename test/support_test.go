@@ -26,7 +26,14 @@ type machine struct {
 	lands        bool
 	unkept       error
 	unrestored   error
-	waiting      func() error
+	undeferred   error
+	replies      []reply
+}
+
+type reply struct {
+	key     string
+	event   core.Event
+	refused error
 }
 
 func (machine *machine) Caller() (core.Caller, error) {
@@ -76,14 +83,15 @@ func (machine *machine) Show(session core.Session) {
 	machine.shown = session
 }
 
-func (machine *machine) Sleep(key string) error {
-	machine.calls = append(machine.calls, "sleep "+key)
+func (machine *machine) Defer(key string) error {
+	machine.calls = append(machine.calls, "defer "+key)
 
-	return machine.waiting()
+	return machine.undeferred
 }
 
-func (machine *machine) Wake(key string) error {
-	machine.calls = append(machine.calls, "wake "+key)
+func (machine *machine) Reply(key string, event core.Event, refused error) error {
+	machine.calls = append(machine.calls, "reply "+key)
+	machine.replies = append(machine.replies, reply{key: key, event: event, refused: refused})
 
 	return nil
 }

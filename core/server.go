@@ -13,10 +13,11 @@ type DisplayServer struct {
 	persistence  Persistence
 	presentation Presentation
 	authority    Authority
-	sleeper      Sleeper
+	replier      Replier
 	committed    *Session
 	serving      Serving
 	events       map[string][]Event
+	deferred     map[string]bool
 }
 
 type Serving map[string]string
@@ -26,15 +27,16 @@ func New(
 	persistence Persistence,
 	presentation Presentation,
 	authority Authority,
-	sleeper Sleeper,
+	replier Replier,
 ) *DisplayServer {
 	return &DisplayServer{
 		files:        files,
 		persistence:  persistence,
 		presentation: presentation,
 		authority:    authority,
-		sleeper:      sleeper,
+		replier:      replier,
 		events:       map[string][]Event{},
+		deferred:     map[string]bool{},
 	}
 }
 
@@ -93,7 +95,7 @@ func (server *DisplayServer) release(serving Serving) {
 	for _, process := range slices.Sorted(maps.Keys(server.serving)) {
 		if _, kept := serving[process]; !kept {
 			delete(server.events, process)
-			_ = server.sleeper.Wake(process)
+			server.answer(process, Event{}, values.Missing)
 		}
 	}
 }

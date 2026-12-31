@@ -4,14 +4,14 @@ imports = [
   'os.files#Files@0.5.0',
   'os.presentation#Presentation@0.5.0',
   'os.policy#Policy@0.6.0',
-  'os.process#Process@0.6.0',
+  'os.process#Process@0.7.0',
   'os.storage#Storage@0.5.0'
 ]
 exports = ['os.display#Display@0.6.0', 'os.session#Session@0.5.1']
 needs = [
   { target = 'os.process#Process', action = 'Origin' },
-  { target = 'os.process#Process', action = 'Sleep' },
-  { target = 'os.process#Process', action = 'Wake' },
+  { target = 'os.process#Process', action = 'Defer' },
+  { target = 'os.process#Process', action = 'Reply' },
   { target = 'os.presentation#Presentation', action = 'Show' },
   { target = 'os.files#Files', action = 'Checkpoint' },
   { target = 'os.files#Files', action = 'Restore' },

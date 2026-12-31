@@ -29,32 +29,42 @@ func (server *DisplayServer) Send(process string, event Event) error {
 		return values.Missing
 	}
 
+	if server.deferred[process] {
+		server.answer(process, event, nil)
+
+		return nil
+	}
+
 	server.events[process] = append(server.events[process], event)
 
-	return server.sleeper.Wake(process)
+	return nil
 }
 
-func (server *DisplayServer) Next() (Event, error) {
+func (server *DisplayServer) Next() (event Event, ready bool, err error) {
 	_, _, process, err := server.callersWindow("Next")
 
-	for err == nil && len(server.events[process]) == 0 {
-		err = server.waitFor(process)
-	}
-
 	if err != nil {
-		return Event{}, err
+		return Event{}, false, err
 	}
 
-	event := server.events[process][0]
+	if len(server.events[process]) == 0 {
+		err = server.replier.Defer(process)
+		server.deferred[process] = err == nil
+
+		return Event{}, false, err
+	}
+
+	event = server.events[process][0]
 	server.events[process] = server.events[process][1:]
 
-	return event, nil
+	return event, true, nil
 }
 
-func (server *DisplayServer) waitFor(process string) error {
-	if _, served := server.serving[process]; !served {
-		return values.Missing
+func (server *DisplayServer) answer(process string, event Event, refused error) {
+	if !server.deferred[process] {
+		return
 	}
 
-	return server.sleeper.Sleep(process)
+	delete(server.deferred, process)
+	_ = server.replier.Reply(process, event, refused)
 }

@@ -14,9 +14,9 @@ type Presentation interface {
 	Show(session Session)
 }
 
-type Sleeper interface {
-	Sleep(key string) error
-	Wake(key string) error
+type Replier interface {
+	Defer(key string) error
+	Reply(key string, event Event, refused error) error
 }
 
 type Authority interface {

@@ -13,7 +13,7 @@ var rules []byte
 func init() {
 	authority := adapters.NewAuthority(rules)
 
-	adapters.Export(core.New(adapters.Files{}, adapters.Storage{}, adapters.Presentation{}, authority, adapters.Sleeper{}))
+	adapters.Export(core.New(adapters.Files{}, adapters.Storage{}, adapters.Presentation{}, authority, adapters.Replier{}))
 }
 
 func main() {}

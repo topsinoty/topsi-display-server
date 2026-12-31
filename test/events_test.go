@@ -30,10 +30,10 @@ func sends(t *testing.T, server *core.DisplayServer, machine *machine, process s
 func nexts(t *testing.T, server *core.DisplayServer, want core.Event) {
 	t.Helper()
 
-	event, err := server.Next()
+	event, ready, err := server.Next()
 	test.Expect(t, err, "ok")
 
-	if event != want {
+	if !ready || event != want {
 		t.Fatalf("got %v, want %v", event, want)
 	}
 }
@@ -77,48 +77,61 @@ func Test_s13_only_the_manager_sends_and_only_to_a_process_with_a_window(t *test
 	machine.called(t)
 }
 
+func defers(t *testing.T, server *core.DisplayServer, want string) {
+	t.Helper()
+
+	_, ready, err := server.Next()
+	test.Expect(t, err, want)
+
+	if ready {
+		t.Fatal("next returned an event it did not have")
+	}
+}
+
 func Test_s13_next_returns_a_windows_events_in_the_order_they_were_sent(t *testing.T) {
 	server, machine, _ := opened(t)
 	sends(t, server, machine, "pa", shown, typed)
 	sends(t, server, machine, "pb", closed)
-	machine.called(t, "wake pa", "wake pa", "wake pb")
+	machine.called(t)
 
 	machine.as("application", "pa")
 	nexts(t, server, shown)
 	nexts(t, server, typed)
 	machine.called(t)
 
-	machine.waiting = func() error {
-		sends(t, server, machine, "pa", closed)
+	defers(t, server, "ok")
+	machine.called(t, "defer pa")
+	sends(t, server, machine, "pa", closed, typed)
+	machine.called(t, "reply pa")
 
-		return nil
+	if machine.replies[0] != (reply{key: "pa", event: closed}) {
+		t.Fatal(machine.replies)
 	}
-	nexts(t, server, closed)
-	machine.called(t, "sleep pa", "wake pa")
 
+	machine.as("application", "pa")
+	nexts(t, server, typed)
 	machine.as("application", "pb")
 	nexts(t, server, closed)
 }
 
-func Test_s13_a_sleeping_next_ends_when_its_window_goes_or_its_sleep_is_refused(t *testing.T) {
+func Test_s13_a_deferred_next_is_refused_when_its_window_goes_or_it_cannot_defer(t *testing.T) {
 	server, machine, first := opened(t)
 
 	machine.as("application", "pa")
-	machine.waiting = func() error { return values.Closed }
-	_, err := server.Next()
-	test.Expect(t, err, "CLOSED")
-	machine.called(t, "sleep pa")
+	machine.undeferred = values.Closed
+	defers(t, server, "CLOSED")
+	sends(t, server, machine, "pa", shown)
+	machine.called(t, "defer pa")
+	machine.as("application", "pa")
+	nexts(t, server, shown)
 
-	machine.waiting = func() error {
-		machine.as("manager", "p1")
-		_, err := server.Save(first, arranged("b"), core.Serving{"pb": "b"})
-		machine.as("application", "pa")
-
-		return err
-	}
-	_, err = server.Next()
-	test.Expect(t, err, "MISSING")
-	machine.called(t, "sleep pa", "checkpoint", "save", "wake pa", "show")
+	machine.undeferred = nil
+	defers(t, server, "ok")
+	machine.as("manager", "p1")
+	_, err := server.Save(first, arranged("b"), core.Serving{"pb": "b"})
+	test.Expect(t, err, "ok")
+	machine.called(t, "defer pa", "checkpoint", "save", "reply pa", "show")
+	test.Expect(t, machine.replies[0].refused, "MISSING")
 }
 
 func Test_s13_a_process_that_loses_its_window_loses_its_events(t *testing.T) {
@@ -133,10 +146,8 @@ func Test_s13_a_process_that_loses_its_window_loses_its_events(t *testing.T) {
 	machine.calls = nil
 
 	machine.as("application", "pa")
-	machine.waiting = func() error { return values.Closed }
-	_, err = server.Next()
-	test.Expect(t, err, "CLOSED")
-	machine.called(t, "sleep pa")
+	defers(t, server, "ok")
+	machine.called(t, "defer pa")
 }
 
 func Test_s13_a_new_window_takes_a_key_after_the_highest_one_in_use(t *testing.T) {

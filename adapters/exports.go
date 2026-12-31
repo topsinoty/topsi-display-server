@@ -40,7 +40,7 @@ func Export(server *core.DisplayServer) {
 	})
 
 	display.Exports.Next = wire.Serve0(func() nextResult {
-		event, err := server.Next()
+		event, _, err := server.Next()
 
 		return wire.Answer[nextResult](toEvent(event), err)
 	})
