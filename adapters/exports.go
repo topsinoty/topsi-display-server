@@ -13,6 +13,7 @@ import (
 type (
 	recallResult  = cm.Result[display.OptionSurfaceShape, cm.Option[types.Surface], types.Error]
 	nextResult    = cm.Result[display.EventShape, display.Event, types.Error]
+	sentResult    = cm.Result[display.ErrorShape, bool, types.Error]
 	restoreResult = cm.Result[session.OptionSnapshotShape, cm.Option[session.Snapshot], types.Error]
 )
 
@@ -45,7 +46,9 @@ func Export(server *core.DisplayServer) {
 		return wire.Answer[nextResult](toEvent(event), err)
 	})
 
-	display.Exports.Send = wire.Serve2(func(event display.Event, process display.ProcessID) wire.Unit {
-		return wire.Done(server.Send(string(process), fromEvent(event)))
+	display.Exports.Send = wire.Serve2(func(event display.Event, process display.ProcessID) sentResult {
+		waiting, err := server.Send(string(process), fromEvent(event))
+
+		return wire.Answer[sentResult](waiting, err)
 	})
 }

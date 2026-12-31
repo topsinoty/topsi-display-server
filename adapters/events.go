@@ -43,6 +43,10 @@ func (Replier) Reply(key string, event core.Event, refused error) error {
 	return wire.Ended(process.Reply(types.ID(key), cm.ToList(outcome)))
 }
 
+func (Replier) Kill(target string) error {
+	return wire.Ended(process.Kill(types.ProcessID(target)))
+}
+
 func encoded(event core.Event) variant {
 	if event.Kind != core.Input {
 		return variant{Tag: tags[event.Kind]}

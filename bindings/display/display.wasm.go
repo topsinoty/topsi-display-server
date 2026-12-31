@@ -7,10 +7,10 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:display@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:display@0.7.0".
 
-//go:wasmexport os:display/display@0.6.0#draw
-//export os:display/display@0.6.0#draw
+//go:wasmexport os:display/display@0.7.0#draw
+//export os:display/display@0.7.0#draw
 func wasmexport_Draw(surface0 uint32, surface1 *uint8, surface2 uint32, surface3 *uint8, surface4 uint32, surface5 *uint8, surface6 uint32, surface7 *uint8, surface8 uint32) (result *cm.Result[Error, struct{}, Error]) {
 	surface := lift_Surface((uint32)(surface0), (*uint8)(surface1), (uint32)(surface2), (*uint8)(surface3), (uint32)(surface4), (*uint8)(surface5), (uint32)(surface6), (*uint8)(surface7), (uint32)(surface8))
 	result_ := Exports.Draw(surface)
@@ -18,25 +18,25 @@ func wasmexport_Draw(surface0 uint32, surface1 *uint8, surface2 uint32, surface3
 	return
 }
 
-//go:wasmexport os:display/display@0.6.0#next
-//export os:display/display@0.6.0#next
+//go:wasmexport os:display/display@0.7.0#next
+//export os:display/display@0.7.0#next
 func wasmexport_Next() (result *cm.Result[EventShape, Event, Error]) {
 	result_ := Exports.Next()
 	result = &result_
 	return
 }
 
-//go:wasmexport os:display/display@0.6.0#recall
-//export os:display/display@0.6.0#recall
+//go:wasmexport os:display/display@0.7.0#recall
+//export os:display/display@0.7.0#recall
 func wasmexport_Recall() (result *cm.Result[OptionSurfaceShape, cm.Option[Surface], Error]) {
 	result_ := Exports.Recall()
 	result = &result_
 	return
 }
 
-//go:wasmexport os:display/display@0.6.0#send
-//export os:display/display@0.6.0#send
-func wasmexport_Send(event0 uint32, event1 uint32, event2 *uint8, event3 uint32, process0 *uint8, process1 uint32) (result *cm.Result[Error, struct{}, Error]) {
+//go:wasmexport os:display/display@0.7.0#send
+//export os:display/display@0.7.0#send
+func wasmexport_Send(event0 uint32, event1 uint32, event2 *uint8, event3 uint32, process0 *uint8, process1 uint32) (result *cm.Result[ErrorShape, bool, Error]) {
 	event := lift_Event((uint32)(event0), (uint32)(event1), (*uint8)(event2), (uint32)(event3))
 	process := cm.LiftString[types.ProcessID]((*uint8)(process0), (uint32)(process1))
 	result_ := Exports.Send(event, process)

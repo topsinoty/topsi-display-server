@@ -20,24 +20,24 @@ type Typed struct {
 	Entered bool
 }
 
-func (server *DisplayServer) Send(process string, event Event) error {
+func (server *DisplayServer) Send(process string, event Event) (waiting bool, err error) {
 	if _, err := server.admit(displayService, "Send"); err != nil {
-		return err
+		return false, err
 	}
 
 	if _, served := server.serving[process]; !served {
-		return values.Missing
+		return false, values.Missing
 	}
 
 	if server.deferred[process] {
 		server.answer(process, event, nil)
 
-		return nil
+		return true, nil
 	}
 
 	server.events[process] = append(server.events[process], event)
 
-	return nil
+	return false, nil
 }
 
 func (server *DisplayServer) Next() (event Event, ready bool, err error) {

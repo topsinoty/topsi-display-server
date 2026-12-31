@@ -17,6 +17,7 @@ type Presentation interface {
 type Replier interface {
 	Defer(key string) error
 	Reply(key string, event Event, refused error) error
+	Kill(process string) error
 }
 
 type Authority interface {

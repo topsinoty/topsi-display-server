@@ -6,7 +6,7 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:display/display@0.6.0".
+// Exports represents the caller-defined exports from "os:display/display@0.7.0".
 var Exports struct {
 	// Draw represents the caller-defined, exported function "draw".
 	//
@@ -37,9 +37,10 @@ var Exports struct {
 	// Send represents the caller-defined, exported function "send".
 	//
 	// Queue an event for the window of a process, which its next call to Next returns.
-	// Only the display manager is allowed to send. Refused with MISSING for a process
-	// without a window.
+	// Waiting says whether the process was waiting in Next, so the event reached it at
+	// once; one that was not is busy. Only the display manager is allowed to send. Refused
+	// with MISSING for a process without a window.
 	//
-	//	send: func(event: event, process: process-id) -> result<_, error>
-	Send func(event Event, process ProcessID) (result cm.Result[Error, struct{}, Error])
+	//	send: func(event: event, process: process-id) -> result<bool, error>
+	Send func(event Event, process ProcessID) (result cm.Result[ErrorShape, bool, Error])
 }

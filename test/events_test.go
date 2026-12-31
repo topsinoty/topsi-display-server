@@ -21,7 +21,8 @@ func sends(t *testing.T, server *core.DisplayServer, machine *machine, process s
 	machine.as("manager", "p1")
 
 	for _, event := range events {
-		test.Expect(t, server.Send(process, event), "ok")
+		_, err := server.Send(process, event)
+		test.Expect(t, err, "ok")
 	}
 
 	machine.as(before[0], before[1])
@@ -71,9 +72,11 @@ func Test_s13_only_the_manager_sends_and_only_to_a_process_with_a_window(t *test
 	server, machine, _ := opened(t)
 
 	machine.as("application", "pa")
-	test.Expect(t, server.Send("pa", shown), "DENIED")
+	_, err := server.Send("pa", shown)
+	test.Expect(t, err, "DENIED")
 	machine.as("manager", "p1")
-	test.Expect(t, server.Send("p9", shown), "MISSING")
+	_, err = server.Send("p9", shown)
+	test.Expect(t, err, "MISSING")
 	machine.called(t)
 }
 
@@ -101,7 +104,16 @@ func Test_s13_next_returns_a_windows_events_in_the_order_they_were_sent(t *testi
 
 	defers(t, server, "ok")
 	machine.called(t, "defer pa")
-	sends(t, server, machine, "pa", closed, typed)
+	machine.as("manager", "p1")
+	waiting, err := server.Send("pa", closed)
+	test.Expect(t, err, "ok")
+	busy, err := server.Send("pa", typed)
+	test.Expect(t, err, "ok")
+
+	if !waiting || busy {
+		t.Fatal("waiting is reported only for a process waiting in Next", waiting, busy)
+	}
+
 	machine.called(t, "reply pa")
 
 	if machine.replies[0] != (reply{key: "pa", event: closed}) {
@@ -130,7 +142,7 @@ func Test_s13_a_deferred_next_is_refused_when_its_window_goes_or_it_cannot_defer
 	machine.as("manager", "p1")
 	_, err := server.Save(first, arranged("b"), core.Serving{"pb": "b"})
 	test.Expect(t, err, "ok")
-	machine.called(t, "defer pa", "checkpoint", "save", "reply pa", "show")
+	machine.called(t, "defer pa", "checkpoint", "save", "reply pa", "kill pa", "show")
 	test.Expect(t, machine.replies[0].refused, "MISSING")
 }
 
@@ -139,7 +151,7 @@ func Test_s13_a_process_that_loses_its_window_loses_its_events(t *testing.T) {
 	sends(t, server, machine, "pa", typed)
 
 	machine.as("manager", "p1")
-	second, err := server.Save(first, arranged("a", "b"), core.Serving{"pb": "b"})
+	second, err := server.Save(first, arranged("b"), core.Serving{"pb": "b"})
 	test.Expect(t, err, "ok")
 	_, err = server.Save(second, arranged("a", "b"), core.Serving{"pa": "a", "pb": "b"})
 	test.Expect(t, err, "ok")
@@ -152,7 +164,13 @@ func Test_s13_a_process_that_loses_its_window_loses_its_events(t *testing.T) {
 
 func Test_s13_a_new_window_takes_a_key_after_the_highest_one_in_use(t *testing.T) {
 	server, machine, first := opened(t)
-	_, err := server.Save(first, arranged("w7", "other", "w2"), nil)
+	elsewhere := arranged("w7", "other", "w2")
+
+	for at := range elsewhere.Windows {
+		elsewhere.Windows[at].Application = "notes"
+	}
+
+	_, err := server.Save(first, elsewhere, nil)
 	test.Expect(t, err, "ok")
 
 	machine.as("application", "p9")
@@ -160,5 +178,28 @@ func Test_s13_a_new_window_takes_a_key_after_the_highest_one_in_use(t *testing.T
 
 	if machine.stored.Windows[3].Key != "w8" || machine.stored.Held["w8"].Text != "new" {
 		t.Fatal(machine.stored)
+	}
+}
+
+func Test_d03_s13_a_restored_window_is_claimed_by_the_first_process_of_its_application_and_kept_by_saves(t *testing.T) {
+	server, machine, _ := opened(t)
+	machine.as("application", "pa")
+	test.Expect(t, server.Draw(core.Surface{Text: "kept"}), "ok")
+
+	reloaded := started(machine)
+	machine.as("manager", "p1")
+	restored, _, _, err := reloaded.Restore()
+	test.Expect(t, err, "ok")
+	machine.as("application", "pc")
+	recalls(t, reloaded, "kept")
+
+	machine.as("manager", "p1")
+	_, err = reloaded.Save(restored.Revision, arranged("a", "b"), nil)
+	test.Expect(t, err, "ok")
+	_, serving, _, err := reloaded.Restore()
+	test.Expect(t, err, "ok")
+
+	if serving["pc"] != "a" || len(machine.stored.Windows) != 2 {
+		t.Fatal(serving, machine.stored.Windows)
 	}
 }

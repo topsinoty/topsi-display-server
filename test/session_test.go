@@ -22,7 +22,7 @@ func Test_s11_a_save_commits_in_order_and_the_next_one_must_name_its_revision(t 
 
 	second, err := server.Save(first, arranged("a"), nil)
 	test.Expect(t, err, "ok")
-	machine.called(t, "checkpoint", "save", "show")
+	machine.called(t, "checkpoint", "save", "kill pb", "show")
 
 	if machine.stored.Revision != second || machine.stored.FilesRevision != "files-1" {
 		t.Fatal(machine.stored)

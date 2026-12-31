@@ -96,6 +96,12 @@ func (machine *machine) Reply(key string, event core.Event, refused error) error
 	return nil
 }
 
+func (machine *machine) Kill(process string) error {
+	machine.calls = append(machine.calls, "kill "+process)
+
+	return nil
+}
+
 func (machine *machine) as(role, process string) {
 	machine.role = role
 	machine.process = process

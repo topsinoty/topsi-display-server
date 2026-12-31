@@ -96,6 +96,7 @@ func (server *DisplayServer) release(serving Serving) {
 		if _, kept := serving[process]; !kept {
 			delete(server.events, process)
 			server.answer(process, Event{}, values.Missing)
+			_ = server.replier.Kill(process)
 		}
 	}
 }

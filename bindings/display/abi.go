@@ -41,6 +41,12 @@ type OptionSurfaceShape struct {
 	shape [unsafe.Sizeof(cm.Option[Surface]{})]byte
 }
 
+// ErrorShape is used for storage in variant or result types.
+type ErrorShape struct {
+	_     cm.HostLayout
+	shape [unsafe.Sizeof(Error{})]byte
+}
+
 func lift_Typed(f0 uint32, f1 *uint8, f2 uint32) (v Typed) {
 	v.Entered = (bool)(cm.U32ToBool(f0))
 	v.Text = cm.LiftString[string](f1, f2)

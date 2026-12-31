@@ -2,6 +2,7 @@ package core
 
 import (
 	"maps"
+	"slices"
 
 	"github.com/topsinoty/topsi-lib/go/values"
 )
@@ -28,7 +29,21 @@ func (server *DisplayServer) Save(base string, arrangement Arrangement, serving 
 
 	next := previous.rearranged(arrangement)
 
-	return next.Revision, server.commit(next, serving)
+	return next.Revision, server.commit(next, server.kept(next, serving))
+}
+
+func (server *DisplayServer) kept(next Session, serving Serving) Serving {
+	merged := Serving{}
+	maps.Copy(merged, serving)
+	taken := slices.Collect(maps.Values(serving))
+
+	for process, key := range server.serving {
+		if _, named := serving[process]; !named && next.hasWindow(key) && !slices.Contains(taken, key) {
+			merged[process] = key
+		}
+	}
+
+	return merged
 }
 
 func (server *DisplayServer) Restore() (session Session, serving Serving, found bool, err error) {
@@ -110,9 +125,18 @@ func (server *DisplayServer) callersWindow(operation string) (session Session, k
 		return session, key, caller.Process, nil
 	}
 
-	opened, key := session.opened(caller.Module)
 	serving := Serving{}
 	maps.Copy(serving, server.serving)
+
+	if key, found := session.unclaimed(caller.Module, slices.Collect(maps.Values(serving))); found {
+		serving[caller.Process] = key
+		server.serving = serving
+		server.events[caller.Process] = []Event{{Kind: Shown}}
+
+		return session, key, caller.Process, nil
+	}
+
+	opened, key := session.opened(caller.Module)
 	serving[caller.Process] = key
 
 	if err := server.commit(opened, serving); err != nil {

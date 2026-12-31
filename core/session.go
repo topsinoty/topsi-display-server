@@ -95,6 +95,18 @@ func (session Session) withSurface(key string, surface Surface) Session {
 	return session
 }
 
+func (session Session) unclaimed(application string, claimed []string) (string, bool) {
+	at := slices.IndexFunc(session.Windows, func(window Window) bool {
+		return window.Application == application && !slices.Contains(claimed, window.Key)
+	})
+
+	if at < 0 {
+		return "", false
+	}
+
+	return session.Windows[at].Key, true
+}
+
 func (session Session) opened(application string) (Session, string) {
 	key := session.freshKey()
 	arrangement := Arrangement{
