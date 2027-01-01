@@ -3,6 +3,27 @@ version = "0.3.0"
 dependencies = ["fs/files", "host/presentation", "libauthpol/policy", "kernel/process", "host/storage"]
 exports = []
 
+[limits]
+memory-bytes = 33554432
+threads = 16
+outstanding-calls = 16
+
+[[needs]]
+target = "os.files#Files"
+action = "Checkpoint"
+
+[[needs]]
+target = "os.files#Files"
+action = "Restore"
+
+[[needs]]
+target = "os.presentation#Presentation"
+action = "Show"
+
+[[needs]]
+target = "os.policy#Policy"
+action = "Check"
+
 [[needs]]
 target = "os.process#Process"
 action = "Origin"
@@ -20,29 +41,9 @@ target = "os.process#Process"
 action = "Kill"
 
 [[needs]]
-target = "os.presentation#Presentation"
-action = "Show"
-
-[[needs]]
-target = "os.files#Files"
-action = "Checkpoint"
-
-[[needs]]
-target = "os.files#Files"
-action = "Restore"
-
-[[needs]]
 target = "os.storage#Storage"
 action = "Get"
 
 [[needs]]
 target = "os.storage#Storage"
 action = "Put"
-
-[[needs]]
-target = "os.policy#Policy"
-action = "Check"
-[limits]
-memory-bytes = 33554432
-threads = 16
-outstanding-calls = 16
