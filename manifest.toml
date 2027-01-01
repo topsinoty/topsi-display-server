@@ -1,26 +1,47 @@
-name = 'display-server'
-version = '0.3.0'
-imports = [
-  'os.files#Files@0.5.0',
-  'os.presentation#Presentation@0.5.0',
-  'os.policy#Policy@0.6.0',
-  'os.process#Process@0.7.0',
-  'os.storage#Storage@0.5.0'
-]
-exports = ['os.display#Display@0.7.0', 'os.session#Session@0.5.1']
-needs = [
-  { target = 'os.process#Process', action = 'Origin' },
-  { target = 'os.process#Process', action = 'Defer' },
-  { target = 'os.process#Process', action = 'Reply' },
-  { target = 'os.process#Process', action = 'Kill' },
-  { target = 'os.presentation#Presentation', action = 'Show' },
-  { target = 'os.files#Files', action = 'Checkpoint' },
-  { target = 'os.files#Files', action = 'Restore' },
-  { target = 'os.storage#Storage', action = 'Get' },
-  { target = 'os.storage#Storage', action = 'Put' },
-  { target = 'os.policy#Policy', action = 'Check' },
-]
+name = "display-server"
+version = "0.3.0"
+dependencies = ["fs/files", "host/presentation", "libauthpol/policy", "kernel/process", "host/storage"]
+exports = []
 
+[[needs]]
+target = "os.process#Process"
+action = "Origin"
+
+[[needs]]
+target = "os.process#Process"
+action = "Defer"
+
+[[needs]]
+target = "os.process#Process"
+action = "Reply"
+
+[[needs]]
+target = "os.process#Process"
+action = "Kill"
+
+[[needs]]
+target = "os.presentation#Presentation"
+action = "Show"
+
+[[needs]]
+target = "os.files#Files"
+action = "Checkpoint"
+
+[[needs]]
+target = "os.files#Files"
+action = "Restore"
+
+[[needs]]
+target = "os.storage#Storage"
+action = "Get"
+
+[[needs]]
+target = "os.storage#Storage"
+action = "Put"
+
+[[needs]]
+target = "os.policy#Policy"
+action = "Check"
 [limits]
 memory-bytes = 33554432
 threads = 16
