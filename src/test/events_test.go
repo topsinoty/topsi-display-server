@@ -3,7 +3,7 @@ package core_test
 import (
 	"testing"
 
-	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-display-server/src/core"
 	"github.com/topsinoty/topsi-lib/go/test"
 	"github.com/topsinoty/topsi-lib/go/values"
 )

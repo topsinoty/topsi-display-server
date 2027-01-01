@@ -3,10 +3,10 @@ package adapters
 import (
 	"go.bytecodealliance.org/cm"
 
-	"github.com/topsinoty/topsi-display-server/bindings/files"
-	"github.com/topsinoty/topsi-display-server/bindings/presentation"
-	"github.com/topsinoty/topsi-display-server/bindings/storage"
-	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-display-server/src/bindings/files"
+	"github.com/topsinoty/topsi-display-server/src/bindings/presentation"
+	"github.com/topsinoty/topsi-display-server/src/bindings/storage"
+	"github.com/topsinoty/topsi-display-server/src/core"
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
 )

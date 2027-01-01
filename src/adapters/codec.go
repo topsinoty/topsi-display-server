@@ -3,7 +3,7 @@ package adapters
 import (
 	"bytes"
 
-	"github.com/topsinoty/topsi-display-server/core"
+	"github.com/topsinoty/topsi-display-server/src/core"
 	"github.com/topsinoty/topsi-lib/go/input"
 	"github.com/topsinoty/topsi-lib/go/values"
 )
